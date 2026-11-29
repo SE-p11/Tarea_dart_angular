@@ -1,0 +1,60 @@
+<div class="page-wrapper">
+  <div class="card">
+    <!-- Encabezado -->
+    <header class="card-header">
+      <div>
+        <span class="badge">Angular + Dart + SQLite</span>
+        <h1>Gestor de Tareas</h1>
+        <p class="subtitle">Sistema CRUD con persistencia local</p>
+      </div>
+      <div class="counter">
+        <span class="counter-number">{{ items.length }}</span>
+        <span class="counter-label">Registros</span>
+      </div>
+    </header>
+
+    <!-- Formulario -->
+    <form (ngSubmit)="guardar()" class="form-group">
+      <input type="text" name="title" [(ngModel)]="tituloInput"
+        [placeholder]="editandoId ? 'Modificando registro...' : 'Escribe una nueva tarea o registro...'" required
+        class="input-field" />
+      <button type="submit" class="btn" [class.btn-warning]="editandoId" [class.btn-primary]="!editandoId">
+        {{ editandoId ? 'Actualizar' : '+ Agregar' }}
+      </button>
+      @if (editandoId) {
+      <button type="button" (click)="cancelarEdicion()" class="btn btn-ghost">
+        Cancelar
+      </button>
+      }
+    </form>
+
+    <!-- Lista de registros -->
+    <div class="list-container">
+      @if (items.length === 0) {
+      <div class="empty-state">
+        <p>No hay registros todavía.</p>
+        <span>Agrega tu primer elemento usando el campo de arriba.</span>
+      </div>
+      } @else {
+      <ul class="item-list">
+        @for (item of items; track item.id) {
+        <li class="item-row" [class.editing]="editandoId === item.id">
+          <div class="item-info">
+            <span>#{{ $index + 1 }}</span>
+            <span class="item-title">{{ item.title }}</span>
+          </div>
+          <div class="actions">
+            <button type="button" (click)="iniciarEdicion(item)" class="btn-icon edit" title="Editar">
+              Editar
+            </button>
+            <button type="button" (click)="eliminar(item.id)" class="btn-icon delete" title="Eliminar">
+              Eliminar
+            </button>
+          </div>
+        </li>
+        }
+      </ul>
+      }
+    </div>
+  </div>
+</div>
