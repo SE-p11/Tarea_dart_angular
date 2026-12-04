@@ -1,59 +1,78 @@
-# FrontendAngular
+# Guía de Instalación y Actualización: winget y Dart SDK en Windows
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Esta guía documenta cómo instalar, verificar y actualizar tanto **Windows Package Manager (`winget`)** como el **Dart SDK** desde PowerShell.
 
-## Development server
+---
 
-To start a local development server, run:
+## 1. Instalación y Actualización de `winget`
 
-```bash
-ng serve
+`winget` viene preinstalado en Windows 11 y en las versiones modernas de Windows 10 (a través del paquete **Instalador de aplicación** / *App Installer*).
+
+### Verificar si `winget` está instalado
+Abre PowerShell y ejecuta:
+```powershell
+winget -v
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### Instalar o actualizar `winget`
+Si el comando no se reconoce o necesitas actualizarlo a la última versión estable:
 
-## Code scaffolding
+1. **Opción recomendada (Microsoft Store):**
+   Busca **Instalador de aplicación** (*App Installer*) en la Microsoft Store y haz clic en **Obtener** o **Actualizar**.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+2. **Opción desde PowerShell (vía GitHub oficial):**
+   ```powershell
+   $progressPreference = 'silentlyContinue'
+   Invoke-WebRequest -Uri https://aka.ms/getwinget -OutFile Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle
+   Add-AppxPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle
+   Remove-Item Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle
+   ```
 
-```bash
-ng generate component component-name
+### Actualizar las fuentes (catálogo) de `winget`
+Antes de instalar o actualizar cualquier programa, sincroniza los repositorios locales de `winget`:
+```powershell
+winget source update
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+---
 
-```bash
-ng generate --help
+## 2. Instalación de Dart SDK con `winget`
+
+Para instalar la versión estable oficial del Dart SDK:
+
+```powershell
+winget install --id=Google.DartSDK -e
 ```
 
-## Building
+> **Nota:** Tras finalizar la instalación, cierra y vuelve a abrir PowerShell (y Visual Studio Code) para que se cargue la variable de entorno `PATH`.
 
-To build the project run:
-
-```bash
-ng build
+### Verificar la instalación
+Comprueba que Dart esté disponible globalmente y revisa su versión y ruta:
+```powershell
+dart --version
+where.exe dart
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+---
 
-## Running unit tests
+## 3. Actualización de Dart SDK
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+### Método 1: Actualización estándar con `winget`
+1. Actualiza el catálogo de paquetes y ejecuta la actualización:
+   ```powershell
+   winget source update
+   winget upgrade --id=Google.DartSDK -e
+   ```
 
-```bash
-ng test
-```
+2. Si `winget` indica *"No se encontró ningún paquete que coincida con los criterios de entrada"* (común porque el SDK se extrae como `.zip` portátil o porque el catálogo aún no se ha sincronizado), fuerza la reinstalación sobre la ruta existente:
+   ```powershell
+   winget install --id=Google.DartSDK -e --force
+   ```
 
-## Running end-to-end tests
+### Método 2: Actualización manual (cuando sale un parche nuevo antes que en `winget`)
+Si Visual Studio Code te avisa de una versión nueva que aún no aparece en `winget`:
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+1. Descarga el archivo `.zip` correspondiente a **Windows x64** desde el archivo oficial de Dart: [dart.dev/get-dart/archive](https://dart.dev/get-dart/archive).
+2. Ubica la ruta actual de tu SDK ejecutando `where.exe dart` en PowerShell (por ejemplo, `C:\dart-sdk\bin\dart.exe`).
+3. Reemplaza el contenido de la carpeta raíz (`C:\dart-sdk`) con los archivos extraídos del nuevo `.zip`.
+4. Reinicia Visual Studio Code y confirma la versión con `dart --version`.
